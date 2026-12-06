@@ -31,7 +31,7 @@ function writeFixtureProfile(): void {
   profile.ade = "threadlines";
   profile.app = {
     path: "/Applications/Threadlines.app",
-    version: "0.13.1",
+    version: "0.13.2",
     bundleSha256: null,
     processNames: ["Threadlines", "Threadlines Helper"],
   };

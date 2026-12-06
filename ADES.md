@@ -822,7 +822,7 @@ Adapter `codex-app`:
 |---|---|
 | Adapter ID | `threadlines` (`bench/adapters/threadlines.ts`) |
 | Maker, URL, license | Wilfredo Leon and Threadlines contributors, https://www.threadlines.dev/download?ref=ademark, github.com/Threadlines/threadlines, MIT (LICENSE names T3 Tools Inc. and Wilfredo Leon: originated from T3 Code) |
-| Version | 0.13.1, 2026-12-06 (verify at freeze). Nightlies ship frequently: use stable only |
+| Version | 0.13.2, 2026-12-06 (verify at freeze). Nightlies ship frequently: use stable only |
 | On bench Mac | not installed yet; Electron 45.2.3 |
 | Bundle id | `dev.threadlines.app` (Team ID `675AB6T484`; updater job `dev.threadlines.app.ShipIt`) |
 | Family | EL-SDK |
