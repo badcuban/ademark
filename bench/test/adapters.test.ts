@@ -12,12 +12,13 @@ import { benchRoot } from "../core/paths.ts";
 const EXPECTED = [
   "bare-cli", "t3code", "bb", "paseo", "synara", "traycer", "cloudroom", "superset", "orca", "emdash",
   "zeron", "diri", "monocode", "super-engineering", "conductor", "capy", "claude-desktop", "codex-app",
+  "threadlines",
 ];
 
 describe("registry", () => {
-  test("lists all 18 adapter IDs from ADES.md", () => {
+  test("lists all 19 adapter IDs from ADES.md", () => {
     expect([...ADAPTER_IDS].sort()).toEqual([...EXPECTED].sort());
-    expect(listAdapters().length).toBe(18);
+    expect(listAdapters().length).toBe(19);
   });
 
   test("every adapter's id matches its registry key", () => {
@@ -44,6 +45,7 @@ describe("registry", () => {
       capy: "OWN",
       "claude-desktop": "FIRST",
       "codex-app": "FIRST",
+      threadlines: "EL-SDK",
     };
     for (const [id, family] of Object.entries(families)) expect(getAdapter(id).family).toBe(family);
   });
@@ -92,6 +94,9 @@ describe("adapter conformance", () => {
     expect(getAdapter("bb").processes().launchAgentLabels).toContain("dev.bb.desktop.ShipIt");
     expect(getAdapter("cloudroom").processes().launchAgentLabels).toContain("dev.cloudroom.preview.86e6d7d7b43e198e");
     expect(getAdapter("capy").processes().agentExecutables).toEqual([]);
+    expect(getAdapter("threadlines").processes().bundlePaths).toContain("/Applications/Threadlines.app");
+    expect(getAdapter("threadlines").processes().launchAgentLabels).toContain("dev.threadlines.app.ShipIt");
+    expect(getAdapter("threadlines").processes().teamId).toBe("675AB6T484");
   });
 
   const uncalibrated = () =>

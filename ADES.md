@@ -816,6 +816,45 @@ Adapter `codex-app`:
 | `quit` | default |
 | `processes` | unknown, find in pilot |
 
+### 3.18 Threadlines
+
+| Field | Value |
+|---|---|
+| Adapter ID | `threadlines` (`bench/adapters/threadlines.ts`) |
+| Maker, URL, license | Wilfredo Leon and Threadlines contributors, https://www.threadlines.dev/download?ref=ademark, github.com/Threadlines/threadlines, MIT (LICENSE names T3 Tools Inc. and Wilfredo Leon: originated from T3 Code) |
+| Version | 0.13.1, 2026-12-06 (verify at freeze). Nightlies ship frequently: use stable only |
+| On bench Mac | not installed yet; Electron 45.2.3 |
+| Bundle id | `dev.threadlines.app` (Team ID `675AB6T484`; updater job `dev.threadlines.app.ShipIt`) |
+| Family | EL-SDK |
+| Data to move aside | `~/.threadlines` (`userdata/settings.json`, `userdata/state.sqlite`, worktrees under `~/.threadlines/worktrees`; `THREADLINES_HOME` overrides it) and `~/Library/Application Support/threadlines` |
+| Processes | Electron set (`Threadlines`, `Threadlines Helper`, Renderer, GPU, Plugin) plus embedded Node/Bun backend server |
+| Claude runs via | Claude Agent SDK (`^0.3.337`) driving `claude` |
+| Codex runs via | `codex app-server` |
+| Adds to context | Threadlines workspace instructions and built-in MCP servers (`threadlines_room`, `threadlines_pages`, `threadlines_browser`, `threadlines_commands`, `threadlines_device` when enabled); B2 measures exact token delta |
+| Writes global config | none known; verify diff after the block |
+| Pin | model Opus 5.5 at high effort; full access in the project folder (`defaultThreadEnvMode: "local"`, factory default); `THREADLINES_TELEMETRY_ENABLED=false` (`usageAnalyticsEnabled` defaults to true); `THREADLINES_DISABLE_AUTO_UPDATE=1`; `textGenerationModelSelection` defaults to Codex (record or align with the pinned agent in seed, as in T3 Code) |
+| Side calls (B1) | thread title generation (`ClaudeTextGeneration` or configured text-generation model) and Claude suggestions (`claudeSuggestions` defaults to true); B1 measures exact count |
+| New thread (A3) | `Cmd+N` (`chat.new` in default keybindings); verify focus and composer rect in pilot |
+| Orchestration (C1) | built-in child threads (`thread_start`, `thread_send`, `thread_read`, `thread_wrap` in `threadlines_room` MCP) and multi-agent rooms; `agentThreads` defaults to `"ask"`, so Track C requires `agentThreads: "auto"` in `~/.threadlines/userdata/settings.json`. Exact trigger line: find in pilot |
+| Drive (setup) | `threadlines` CLI (`threadlines project add <path>` works live or offline), `threadlines://` deep links, local WebSocket API, keystrokes |
+| Traps | `before-quit` opens a "Quit Threadlines?" dialog while local agent turns run (`SIGTERM` runs graceful shutdown without prompting); first launch shows onboarding unless seeded; `textGenerationModelSelection` defaults to Codex |
+| Verify in pilot | composer rects (`composerRect`, `activeComposerRect`, `launchComposerRect`), `threadRect`, `focusClick`, idle `masks`, first-run seed files, `Cmd+1`/`Cmd+2` sidebar sort order for A11, C1 trigger line |
+| Local only | Local project mode (`defaultThreadEnvMode: "local"`). No remote Fleet computers or relay links. Check: session log cwd matches the arena folder |
+
+Adapter `threadlines`:
+
+| Method | How |
+|---|---|
+| `installCheck` | bundle `dev.threadlines.app`, version read from `/Applications/Threadlines.app` |
+| `reset` | boot out `dev.threadlines.app.ShipIt`, send `SIGTERM` to main process, move `~/.threadlines` and `~/Library/Application Support/threadlines` aside, restore seed and clean snapshot |
+| `configure` | `THREADLINES_TELEMETRY_ENABLED=false`, `THREADLINES_DISABLE_AUTO_UPDATE=1`; pin model, effort, and permissions via seed and UI steps (verify in pilot); enable `agentThreads: "auto"` for Track C only |
+| `launch` | `open -b dev.threadlines.app`; verify startup settle and project open (`threadlines project add` or UI) in pilot |
+| `newThread` | `Cmd+N` (verify focus in pilot) |
+| `send` | default (`Cmd+V`, then `Enter`) |
+| `waitDone` | session log in the arena folder (`cwd: "worktree"` under `defaultThreadEnvMode: "local"`) |
+| `quit` | boot out `dev.threadlines.app.ShipIt`, send `SIGTERM` to main process so running sessions do not block on the quit confirmation dialog, then profile quit |
+| `processes` | Electron set, embedded server, and agent executables |
+
 ## 4. Summary
 
 | ADE | Adapter ID | Family | Drive for setup | C1 trigger | Top fairness traps |
@@ -838,3 +877,4 @@ Adapter `codex-app`:
 | Capy | `capy` | OWN | HTTP API, CDP | subagents, Captains (experimental) | own harness; no Claude subscription, API billing |
 | Claude desktop | `claude-desktop` | FIRST | Accessibility | subagents, session messages | shares `~/.claude` with the CLI; stack unknown |
 | Codex app | `codex-app` | FIRST | Accessibility | multi-agent (to verify) | moved into ChatGPT desktop; most facts unknown |
+| Threadlines | `threadlines` | EL-SDK | `threadlines` CLI, WebSocket, keys | child threads (`thread_start` MCP, `agentThreads: "auto"`) | quit dialog while turns run; `textGenerationModelSelection` defaults to Codex; first-run onboarding |
